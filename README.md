@@ -28,4 +28,4 @@ Use a feature branch and a pull request for every change. Don't commit directly 
 
 <!-- Record who did what, so credit is clear. -->
 - **Aazel:** _TBD_
-- **Aazel's sister:** _TBD_
+- **Megan** ([@megantwt](https://github.com/megantwt)): _TBD_
