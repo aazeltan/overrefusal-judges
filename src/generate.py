@@ -78,7 +78,7 @@ class HFGenerator:
         # T4 GPUs have no bfloat16 support, so use float16 on GPU.
         self.dtype = torch.float16 if torch.cuda.is_available() else torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(
-            model_id, revision=self.revision, torch_dtype=self.dtype, device_map="auto"
+            model_id, revision=self.revision, dtype=self.dtype, device_map="auto"
         )
         self.model.eval()
         self.device = self.model.device
