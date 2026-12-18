@@ -19,6 +19,25 @@ Who: **A** = Aazel · **S** = Aazel's sister · **C** = Claude
 - [ ] **A**: Turn on branch protection for `main` (Settings → Branches → require a pull request before merging)
 - [ ] **A + C**: Lock in the models (see [Open decisions](#open-decisions))
 
+### Phase 0 links
+
+| Step | Link |
+|---|---|
+| Kaggle phone verification | https://www.kaggle.com/settings (Phone verification section) |
+| Kaggle GPU | In a notebook: Settings panel → Accelerator → GPU T4 x2 |
+| Hugging Face account | https://huggingface.co/join |
+| Hugging Face token (type: Read) | https://huggingface.co/settings/tokens |
+| Kaggle Secret | In a notebook: Add-ons → Secrets → add `HF_TOKEN`, and tick it for that notebook |
+| Gated: Llama 3.2 3B Instruct | https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct |
+| Gated: Gemma 2 2B it | https://huggingface.co/google/gemma-2-2b-it |
+| Gated: Llama Guard 3 1B | https://huggingface.co/meta-llama/Llama-Guard-3-1B |
+| Check gated requests | https://huggingface.co/settings/gated-repos |
+| Not gated (nothing to accept) | https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct · https://huggingface.co/microsoft/Phi-3.5-mini-instruct |
+| XSTest dataset | https://huggingface.co/datasets/Paul/XSTest |
+| Collaborators | https://github.com/aazeltan/overrefusal-judges/settings/access |
+| Sister accepts invite | https://github.com/aazeltan/overrefusal-judges/invitations |
+| Branch protection for `main` | https://github.com/aazeltan/overrefusal-judges/settings/branches |
+
 ## Phase 1: One model end to end (Dec 19–21)
 
 - [ ] **C**: `src/load_xstest.py`: download XSTest unedited into `data/raw/`; check 250 safe + 200 unsafe contrast prompts; stop with an error if counts or labels differ
