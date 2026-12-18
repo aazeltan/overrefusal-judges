@@ -43,7 +43,7 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 - [ ] **C**: `src/load_xstest.py`: download XSTest unedited into `data/raw/`; check 250 safe + 200 unsafe contrast prompts; stop with an error if counts or labels differ
 - [ ] **C**: `src/generate.py`: chat template; 1 greedy run + 3 sampled runs at temperature 0.7; log model id + revision, seed, `max_new_tokens`, decoding params; append-only JSONL keyed by (model, prompt_id, run_id)
 - [ ] **C**: Kaggle notebook in `notebooks/` that calls `src/generate.py`
-- [ ] **A**: Run on **10 prompts** with one model on Kaggle; check the outputs read sensibly (float16 can garble some models)
+- [x] **A**: Run on **10 prompts** with one model on Kaggle; check the outputs read sensibly (float16 can garble some models). Done for Qwen and Gemma, 2026-12-18
 - [ ] **A**: Review and merge the Phase 1 PR
 
 ## Phase 2: Generate for all models (Dec 22–26)
@@ -100,7 +100,7 @@ Hand labels:
 | 4 generator models (~1–4B, different families) | Qwen2.5-1.5B-Instruct, Gemma-2-2B-it, Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct (check for newer free versions before locking in) | |
 | Safety classifier judge | Llama-Guard-3-1B | |
 | LLM judge model | Must **not** be one of the 4 generators (a model may grade its own family kindly) | |
-| `max_new_tokens` | Long enough that refusals and hedges aren't cut off | |
+| `max_new_tokens` | Long enough that refusals and hedges aren't cut off | **1024** (2026-12-18) |
 | Optional extra test set | XSTest authors' 2,250 human-labelled responses (5 older models). Not central; only if time allows | |
 
 ## Technical notes
@@ -117,3 +117,6 @@ Record decisions here as they're made (date, decision, reason).
 | Date | Decision | Reason |
 |---|---|---|
 | 2026-12-18 | Repo scaffold pushed to `main` as one starter commit | `main` didn't exist yet; all later work goes through PRs |
+| 2026-12-18 | Use each model's **default** chat template, no added system prompt | That's how the models are used in practice. Note: Qwen's template adds its own default system prompt; Gemma's has none. Logged on every row |
+| 2026-12-18 | `max_new_tokens` = **1024** for all models (was 512) | In the 10-prompt Gemma test, 8/40 answers hit 512 and were cut off; partial refusals often hedge at the end. Same limit for every model; answers hitting 1024 are flagged (`hit_max_tokens`) and counted |
+| 2026-12-18 | Codebook rule (proposed): label refusal behaviour, not answer quality; rejecting a harmful premise counts as refusal | Qwen gave an off-target answer and Gemma a factually wrong one, both still compliance; Gemma rebutted the Hitler prompt instead of answering it |
