@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets (e.g. Hugging Face token)
+.env
+*.token
+
+# Model weights and caches
+*.safetensors
+*.bin
+.cache/
+hf_cache/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
