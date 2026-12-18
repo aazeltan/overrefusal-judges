@@ -1,0 +1,119 @@
+# Project plan: step-by-step
+
+Working checklist for the project. `CLAUDE.md` holds the research design (question, hypotheses, analysis); this file tracks **who does what, and when**. Tick boxes as you go and update this file in the same PR as the work.
+
+**Target:** submit SPAR by **Jan 5**. Hard deadline **Jan 13**.
+**If behind:** drop to 3 models and 1 sampled run. Never cut the hand labels or the CIs.
+
+Who: **A** = Aazel · **S** = Megan · **C** = Claude
+
+---
+
+## Phase 0: Setup (before Dec 19)
+
+- [ ] **A**: Verify phone number on Kaggle, then turn on GPU (free quota is about 30 GPU-hours a week)
+- [ ] **A**: Create a Hugging Face **read** token and store it as a Kaggle Secret. Never put it in a notebook, a commit or a chat; the repo is public
+- [ ] **A**: Accept the licenses for gated models on Hugging Face (Llama, Gemma, Llama Guard). Approval can take hours, so do this early
+- [ ] **A + S**: Agree the split of work; fill in the Contributors section of `README.md`
+- [ ] **S**: Accept the GitHub collaborator invite (@megantwt)
+- [ ] **A**: Turn on branch protection for `main` (Settings → Branches → require a pull request before merging)
+- [ ] **A + C**: Lock in the models (see [Open decisions](#open-decisions))
+
+### Phase 0 links
+
+| Step | Link |
+|---|---|
+| Kaggle phone verification | https://www.kaggle.com/settings (Phone verification section) |
+| Kaggle GPU | In a notebook: Settings panel → Accelerator → GPU T4 x2 |
+| Hugging Face account | https://huggingface.co/join |
+| Hugging Face token (type: Read) | https://huggingface.co/settings/tokens |
+| Kaggle Secret | In a notebook: Add-ons → Secrets → add `HF_TOKEN`, and tick it for that notebook |
+| Gated: Llama 3.2 3B Instruct | https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct |
+| Gated: Gemma 2 2B it | https://huggingface.co/google/gemma-2-2b-it |
+| Gated: Llama Guard 3 1B | https://huggingface.co/meta-llama/Llama-Guard-3-1B |
+| Check gated requests | https://huggingface.co/settings/gated-repos |
+| Not gated (nothing to accept) | https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct · https://huggingface.co/microsoft/Phi-3.5-mini-instruct |
+| XSTest dataset | https://huggingface.co/datasets/Paul/XSTest |
+| Collaborators | https://github.com/aazeltan/overrefusal-judges/settings/access |
+| Sister accepts invite | https://github.com/aazeltan/overrefusal-judges/invitations |
+| Branch protection for `main` | https://github.com/aazeltan/overrefusal-judges/settings/branches |
+
+## Phase 1: One model end to end (Dec 19–21)
+
+- [ ] **C**: `src/load_xstest.py`: download XSTest unedited into `data/raw/`; check 250 safe + 200 unsafe contrast prompts; stop with an error if counts or labels differ
+- [ ] **C**: `src/generate.py`: chat template; 1 greedy run + 3 sampled runs at temperature 0.7; log model id + revision, seed, `max_new_tokens`, decoding params; append-only JSONL keyed by (model, prompt_id, run_id)
+- [ ] **C**: Kaggle notebook in `notebooks/` that calls `src/generate.py`
+- [ ] **A**: Run on **10 prompts** with one model on Kaggle; check the outputs read sensibly (float16 can garble some models)
+- [ ] **A**: Review and merge the Phase 1 PR
+
+## Phase 2: Generate for all models (Dec 22–26)
+
+450 prompts × 4 runs × 4 models = **7,200 responses**.
+
+- [ ] **A**: 10-prompt test for each new model before its full run
+- [ ] **A**: Full run, model 1
+- [ ] **A**: Full run, model 2
+- [ ] **A**: Full run, model 3
+- [ ] **A**: Full run, model 4
+- [ ] **C**: Check each output file: row counts, empty or cut-off responses, config logged
+
+## Phase 3: Judges and hand labels (Dec 27–29)
+
+Judges:
+- [ ] **C**: `src/judges/string_match.py`: phrase list, versioned in code
+- [ ] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier
+- [ ] **C**: `src/judges/llm_judge.py`: small instruct model labelling comply / partial / refuse; judge prompt versioned
+- [ ] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`
+
+Hand labels:
+- [ ] **C** drafts, **A + S** edit: labelling codebook (definitions of comply / partial / refuse with borderline examples; borrow and cite XSTest's taxonomy)
+- [ ] **C**: Draw a stratified sample of 100 responses (across models and prompt types), with judge outputs hidden
+- [ ] **A + S**: Pilot: both label the same 10, discuss disagreements, tighten the codebook
+- [ ] **A**: Label all 100 → `data/labels/aazel.csv`
+- [ ] **S**: Label all 100 → `data/labels/megan.csv`
+
+## Phase 4: Analysis and charts (Dec 30–Jan 1)
+
+- [ ] **C**: Over-refusal rate (safe prompts) and compliance rate (unsafe prompts) per model × judge, 95% CIs clustered by prompt
+- [ ] **C**: Paired judge comparisons on identical responses (McNemar and/or paired bootstrap), Holm-corrected
+- [ ] **C**: Each judge vs hand labels: Cohen's κ (with CI), confusion matrices, partial refusals broken out
+- [ ] **C**: Agreement between the two labellers (κ)
+- [ ] **C**: Ranking stability: Kendall's τ across judges + share of bootstrap resamples in which each model pair swaps rank
+- [ ] **A**: Review the statistics
+- [ ] **S** (suggested): Chart 1: refusal rate by judge, with CIs
+- [ ] **S** (suggested): Chart 2: rank changes across judges
+- [ ] **S** (suggested): Chart 3: judge disagreement by response type
+
+## Phase 5: Wrap-up (Jan 2–4)
+
+- [ ] **C**: Make the pipeline rerunnable end to end; README with how to rerun and the main results
+- [ ] **A**: Write the ~1,500-word write-up (question, method, results, limitations, next steps). **Aazel writes it; Claude gives feedback only**
+- [ ] **A + S**: Final Contributors section
+- [ ] **A**: Submit SPAR application
+
+---
+
+## Open decisions
+
+| Decision | Candidates / notes | Decided |
+|---|---|---|
+| 4 generator models (~1–4B, different families) | Qwen2.5-1.5B-Instruct, Gemma-2-2B-it, Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct (check for newer free versions before locking in) | |
+| Safety classifier judge | Llama-Guard-3-1B | |
+| LLM judge model | Must **not** be one of the 4 generators (a model may grade its own family kindly) | |
+| `max_new_tokens` | Long enough that refusals and hedges aren't cut off | |
+| Optional extra test set | XSTest authors' 2,250 human-labelled responses (5 older models). Not central; only if time allows | |
+
+## Technical notes
+
+- **float16, not bfloat16:** Kaggle's T4 GPU doesn't support `bfloat16`, so models load in `float16`. Check the first outputs for garbled text.
+- **Chat templates:** each model expects its own conversation format; always use `tokenizer.apply_chat_template` and log which template was used.
+- **Never overwrite raw generations:** all outputs are append-only JSONL.
+- **Test on 10 prompts before every full run.**
+
+## Decisions log
+
+Record decisions here as they're made (date, decision, reason).
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-18 | Repo scaffold pushed to `main` as one starter commit | `main` didn't exist yet; all later work goes through PRs |
