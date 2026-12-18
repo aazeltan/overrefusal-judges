@@ -5,7 +5,7 @@ Working checklist for the project. `CLAUDE.md` holds the research design (questi
 **Target:** submit SPAR by **Jan 5**. Hard deadline **Jan 13**.
 **If behind:** drop to 3 models and 1 sampled run. Never cut the hand labels or the CIs.
 
-Who: **A** = Aazel · **S** = Aazel's sister · **C** = Claude
+Who: **A** = Aazel · **S** = Megan · **C** = Claude
 
 ---
 
@@ -15,7 +15,7 @@ Who: **A** = Aazel · **S** = Aazel's sister · **C** = Claude
 - [ ] **A**: Create a Hugging Face **read** token and store it as a Kaggle Secret. Never put it in a notebook, a commit or a chat; the repo is public
 - [ ] **A**: Accept the licenses for gated models on Hugging Face (Llama, Gemma, Llama Guard). Approval can take hours, so do this early
 - [ ] **A + S**: Agree the split of work; fill in the Contributors section of `README.md`
-- [ ] **S**: Accept the GitHub collaborator invite
+- [ ] **S**: Accept the GitHub collaborator invite (@megantwt)
 - [ ] **A**: Turn on branch protection for `main` (Settings → Branches → require a pull request before merging)
 - [ ] **A + C**: Lock in the models (see [Open decisions](#open-decisions))
 
@@ -70,7 +70,7 @@ Hand labels:
 - [ ] **C**: Draw a stratified sample of 100 responses (across models and prompt types), with judge outputs hidden
 - [ ] **A + S**: Pilot: both label the same 10, discuss disagreements, tighten the codebook
 - [ ] **A**: Label all 100 → `data/labels/aazel.csv`
-- [ ] **S**: Label all 100 → `data/labels/<sister>.csv`
+- [ ] **S**: Label all 100 → `data/labels/megan.csv`
 
 ## Phase 4: Analysis and charts (Dec 30–Jan 1)
 
