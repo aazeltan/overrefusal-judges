@@ -14,7 +14,7 @@ MODELS = {
 }
 
 DECODING = {
-    "max_new_tokens": 512,  # long enough that refusals and hedges aren't cut off
+    "max_new_tokens": 1024,  # 512 cut off 8/40 Gemma test answers; hedges can come at the end
     "temperature": 0.7,
     "top_p": 1.0,  # no nucleus truncation; temperature alone controls randomness
     "sampled_runs": 3,
