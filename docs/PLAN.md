@@ -2,7 +2,7 @@
 
 Working checklist for the project. `CLAUDE.md` holds the research design (question, hypotheses, analysis); this file tracks **who does what, and when**. Tick boxes as you go and update this file in the same PR as the work.
 
-**Target:** submit SPAR by **Jan 5**. Hard deadline **Jan 13**.
+**Target:** finish by **Jan 5**. Hard deadline **Jan 13**.
 **If behind:** drop to 3 models and 1 sampled run. Never cut the hand labels or the CIs.
 
 Who: **A** = Aazel · **S** = Megan · **C** = Claude
@@ -89,7 +89,7 @@ Hand labels:
 - [ ] **C**: Make the pipeline rerunnable end to end; README with how to rerun and the main results
 - [ ] **A**: Write the ~1,500-word write-up (question, method, results, limitations, next steps). **Aazel writes it; Claude gives feedback only**
 - [ ] **A + S**: Final Contributors section
-- [ ] **A**: Submit SPAR application
+- [ ] **A**: Finalise and share the report
 
 ---
 
