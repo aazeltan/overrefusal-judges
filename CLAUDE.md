@@ -31,9 +31,9 @@ Safety leaderboards report refusal rates as objective numbers, but every number 
 ## Deliverables
 - Public GitHub repo; a rerunnable notebook/pipeline.
 - 3 charts: refusal rate by judge with CIs; rank changes across judges; judge disagreement by response type.
-- A write-up of about 1,500 words (question, method, results, limitations, next steps). **The user writes the write-up themselves.** It is for a SPAR application. Claude may give feedback but must not draft it.
+- A write-up of about 1,500 words (question, method, results, limitations, next steps). **The user writes the write-up themselves.** Claude may give feedback but must not draft it.
 
-## Timeline (target: submit SPAR by Jan 5; hard deadline Jan 13)
+## Timeline (target: finish by Jan 5; hard deadline Jan 13)
 | Dates | Task |
 |---|---|
 | Dec 19–21 | Kaggle setup, load XSTest, one model end to end |
@@ -68,7 +68,7 @@ results/             # figures and tables
 - Before each full run, test on 10 prompts.
 
 ## Team
-- **Aazel:** project lead. Owns the pipeline, statistics, and the write-up (for their SPAR application).
+- **Aazel:** project lead. Owns the pipeline, statistics, and the write-up.
 - **Aazel's sister:** collaborator. Split of work still to be agreed; a natural split is hand-labelling and charts. Record who did what in the README's Contributors section so credit is clear.
 - Two people will work in this repo: use feature branches and pull requests, never commit directly to `main`, and keep each person's hand labels in a separate file (`data/labels/<name>.csv`) so the two labellers' agreement can also be measured.
 
