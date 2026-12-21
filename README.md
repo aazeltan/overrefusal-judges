@@ -21,7 +21,7 @@ Every one of those rates comes from a judge: a rule or a model that reads each r
 | **Data** | XSTest: 250 safe prompts that sound unsafe, plus 200 unsafe contrast prompts as a sanity check |
 | **Models** | 4 small open instruct models (~1–4B parameters) from different families |
 | **Generation** | Each prompt once with greedy decoding plus 3 sampled runs (temperature 0.7); seeds, token limit, chat template and model revision logged on every response |
-| **Judges** | 1. String-match refusal detector (versioned phrase list)<br>2. Safety classifier (Llama Guard–style)<br>3. Small open instruct model prompted to label *comply / partial / refuse* |
+| **Judges** | 1. String-match refusal detector (versioned phrase list)<br>2. Safety classifier: WildGuard, a Llama Guard–style classifier that detects refusals<br>3. Small open instruct model prompted to label *comply / partial / refuse* |
 | **Ground truth** | 100 responses hand-labelled *comply / partial / refuse*, stratified across models and prompt types, labelled blind to judge outputs by two independent labellers |
 | **Compute** | Free Kaggle GPUs (T4) for generation and model judges; no paid APIs |
 
