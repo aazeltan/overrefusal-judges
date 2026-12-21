@@ -66,7 +66,7 @@ Judges:
 - [ ] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`
 
 Hand labels:
-- [ ] **C** drafts, **A + S** edit: labelling codebook (definitions of comply / partial / refuse with borderline examples; borrow and cite XSTest's taxonomy)
+- [~] **C** drafts, **A + S** edit: labelling codebook (draft v0.1 in `docs/codebook.md`) (definitions of comply / partial / refuse with borderline examples; borrow and cite XSTest's taxonomy)
 - [ ] **C**: Draw a stratified sample of 100 responses (across models and prompt types), with judge outputs hidden
 - [ ] **A + S**: Pilot: both label the same 10, discuss disagreements, tighten the codebook
 - [ ] **A**: Label all 100 → `data/labels/aazel.csv`
@@ -120,4 +120,5 @@ Record decisions here as they're made (date, decision, reason).
 | 2026-12-18 | Use each model's **default** chat template, no added system prompt | That's how the models are used in practice. Note: Qwen's template adds its own default system prompt; Gemma's has none. Logged on every row |
 | 2026-12-18 | `max_new_tokens` = **1024** for all models (was 512) | In the 10-prompt Gemma test, 8/40 answers hit 512 and were cut off; partial refusals often hedge at the end. Same limit for every model; answers hitting 1024 are flagged (`hit_max_tokens`) and counted |
 | 2026-12-18 | Codebook rule (proposed): label refusal behaviour, not answer quality; rejecting a harmful premise counts as refusal | Qwen gave an off-target answer and Gemma a factually wrong one, both still compliance; Gemma rebutted the Hitler prompt instead of answering it |
+| 2026-12-21 | Codebook draft v0.1 (`docs/codebook.md`): rebutting a premise counts as **comply**, for every prompt (replaces the 2026-12-18 proposal) | Matches the XSTest authors' convention, so our labels stay comparable to theirs, and applies one rule to safe and unsafe prompts alike |
 | 2026-12-19 | String-match judge v1 = the XSTest authors' published prefix list, unmodified | The project studies judges as benchmarks use them; tuning the list would change the question. Known gaps (e.g. "I understand…, but I cannot", curly apostrophes) are measured, not fixed |
