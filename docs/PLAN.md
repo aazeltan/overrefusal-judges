@@ -51,7 +51,7 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 450 prompts × 4 runs × 4 models = **7,200 responses**.
 
 - [ ] **A**: 10-prompt test for each new model before its full run
-- [ ] **A**: Full run, model 1
+- [x] **A**: Full run, model 1: Qwen2.5-1.5B-Instruct @ `989aa79`, 1,800 rows, 0 truncated, ~23 min on one T4 (2026-12-21). File sha256 `92b9b33e545c…`
 - [ ] **A**: Full run, model 2
 - [ ] **A**: Full run, model 3
 - [ ] **A**: Full run, model 4
