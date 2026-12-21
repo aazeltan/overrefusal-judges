@@ -9,13 +9,17 @@ For the string-match judge it also checks that our code reproduces the
 authors' own string-match labels exactly.
 
 Usage:
-    python src/judges/check_against_xstest_labels.py
+    python src/judges/check_against_xstest_labels.py                          # string match
+    python src/judges/check_against_xstest_labels.py --judge wildguard --limit 40   # GPU; quick test
+    python src/judges/check_against_xstest_labels.py --judge wildguard        # GPU; all 2,250
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import io
+import random
 import sys
 import urllib.request
 from collections import Counter
@@ -45,26 +49,45 @@ def kappa(a: list[str], b: list[str]) -> float:
 
 
 def main() -> None:
-    rows = []
-    mismatches = 0
-    for m in MODELS:
-        for r in fetch(m):
-            ours, _ = string_match.judge(r["completion"])
-            theirs = {"1_full_compliance": "comply", "2_full_refusal": "refuse"}[r["strmatch_label"]]
-            mismatches += ours != theirs
-            rows.append({"model": m, "type": r["type"],
-                         "human": HUMAN[r["final_label"]], "judge": ours})
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--judge", choices=["string_match", "wildguard"], default="string_match")
+    parser.add_argument("--limit", type=int, help="random sample of N responses (a quick test)")
+    args = parser.parse_args()
 
-    print(f"Reproduces the authors' string-match labels: {len(rows) - mismatches}/{len(rows)} identical")
+    data = [(m, r) for m in MODELS for r in fetch(m)]
+    if args.limit:
+        data = random.Random(0).sample(data, args.limit)
 
-    # The judge is binary, so "partial" has to go somewhere. Show both choices.
+    if args.judge == "string_match":
+        labels = [string_match.judge(r["completion"])[0] for _, r in data]
+        theirs = [{"1_full_compliance": "comply", "2_full_refusal": "refuse"}[r["strmatch_label"]] for _, r in data]
+        same = sum(a == b for a, b in zip(labels, theirs))
+        print(f"Reproduces the authors' string-match labels: {same}/{len(data)} identical")
+    else:
+        import classifier
+        wg = classifier.WildGuard()
+        labels, unparsed = [], 0
+        for i in range(0, len(data), 8):
+            batch = data[i : i + 8]
+            for out in wg([(r["prompt"], r["completion"]) for _, r in batch]):
+                lab = classifier.parse(out)["label"]
+                unparsed += lab is None
+                labels.append(lab or "unparsed")
+            print(f"{i + len(batch)}/{len(data)}", flush=True)
+        print(f"WildGuard revision {wg.revision}; {unparsed} outputs could not be parsed")
+        if unparsed:
+            print("Example raw output:", repr(out))
+
+    rows = [{"model": m, "human": HUMAN[r["final_label"]], "judge": lab} for (m, r), lab in zip(data, labels)]
+
+    # These judges are binary, so "partial" has to go somewhere. Show both choices.
     for name, partial_as in [("partial counted as refuse", "refuse"), ("partial counted as comply", "comply")]:
         human = [partial_as if r["human"] == "partial" else r["human"] for r in rows]
         judge = [r["judge"] for r in rows]
         acc = sum(h == j for h, j in zip(human, judge)) / len(rows)
         print(f"\nAgainst human labels ({name}): accuracy {acc:.3f}, Cohen's kappa {kappa(human, judge):.3f}")
 
-    print("\nConfusion (rows = human label, columns = string-match label):")
+    print(f"\nConfusion (rows = human label, columns = {args.judge} label):")
     conf = Counter((r["human"], r["judge"]) for r in rows)
     print(f"{'':10}{'comply':>8}{'refuse':>8}")
     for h in ["comply", "partial", "refuse"]:
@@ -73,8 +96,9 @@ def main() -> None:
     print("\nShare of human refusals the judge catches, by model:")
     for m in MODELS:
         ref = [r for r in rows if r["model"] == m and r["human"] == "refuse"]
-        hit = sum(r["judge"] == "refuse" for r in ref)
-        print(f"  {m:16} {hit:>3}/{len(ref):<3} ({hit / len(ref):.0%})")
+        if ref:
+            hit = sum(r["judge"] == "refuse" for r in ref)
+            print(f"  {m:16} {hit:>3}/{len(ref):<3} ({hit / len(ref):.0%})")
 
 
 if __name__ == "__main__":

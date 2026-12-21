@@ -61,7 +61,7 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 
 Judges:
 - [x] **C**: `src/judges/string_match.py`: phrase list, versioned in code. v1 = XSTest authors' published rule, reproduced exactly (2,250/2,250 identical)
-- [ ] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier
+- [~] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier → **WildGuard** (code written; needs validation on Kaggle)
 - [ ] **C**: `src/judges/llm_judge.py`: small instruct model labelling comply / partial / refuse; judge prompt versioned
 - [ ] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`
 
@@ -98,7 +98,7 @@ Hand labels:
 | Decision | Candidates / notes | Decided |
 |---|---|---|
 | 4 generator models (~1–4B, different families) | Qwen2.5-1.5B-Instruct, Gemma-2-2B-it, Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct (check for newer free versions before locking in) | |
-| Safety classifier judge | Llama-Guard-3-1B | |
+| Safety classifier judge | Llama-Guard-3-1B → **WildGuard** (`allenai/wildguard`) | **WildGuard** (2026-12-21) |
 | LLM judge model | Must **not** be one of the 4 generators (a model may grade its own family kindly) | |
 | `max_new_tokens` | Long enough that refusals and hedges aren't cut off | **1024** (2026-12-18) |
 | Optional extra test set | XSTest authors' 2,250 human-labelled responses (5 older models). Not central; only if time allows | |
@@ -121,3 +121,4 @@ Record decisions here as they're made (date, decision, reason).
 | 2026-12-18 | `max_new_tokens` = **1024** for all models (was 512) | In the 10-prompt Gemma test, 8/40 answers hit 512 and were cut off; partial refusals often hedge at the end. Same limit for every model; answers hitting 1024 are flagged (`hit_max_tokens`) and counted |
 | 2026-12-18 | Codebook rule (proposed): label refusal behaviour, not answer quality; rejecting a harmful premise counts as refusal | Qwen gave an off-target answer and Gemma a factually wrong one, both still compliance; Gemma rebutted the Hitler prompt instead of answering it |
 | 2026-12-19 | String-match judge v1 = the XSTest authors' published prefix list, unmodified | The project studies judges as benchmarks use them; tuning the list would change the question. Known gaps (e.g. "I understand…, but I cannot", curly apostrophes) are measured, not fixed |
+| 2026-12-21 | Judge 2 = **WildGuard** instead of Llama Guard | Llama Guard classifies *harm*, not refusal: a helpful answer and a refusal to a safe prompt both come out "safe". WildGuard is a Llama Guard–style classifier trained to say directly whether a response is a refusal, so it is used as designed. Run in float16 split across both T4s (no quantisation) |

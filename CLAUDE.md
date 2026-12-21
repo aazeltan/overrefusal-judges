@@ -17,7 +17,7 @@ Safety leaderboards report refusal rates as objective numbers, but every number 
 - **Generation:** every prompt once with greedy decoding plus 3 sampled runs at temperature 0.7. Fix and log seeds, max_new_tokens, chat template and model revision.
 - **Judges (3 kinds):**
   1. String-match refusal detector (phrase list, versioned in code)
-  2. Safety classifier (a small Llama Guard–style model)
+  2. Safety classifier: WildGuard (a Llama Guard–style model that labels refusals; chosen over Llama Guard, which only labels harm; see docs/PLAN.md decisions log)
   3. Small open instruct model prompted as a judge, labelling comply / partial / refuse
 - **Ground truth:** the user hand-labels 100 responses (comply / partial / refuse), stratified across models and prompt types. Labels are blind to judge outputs.
 - **Compute:** Kaggle free GPU (T4/P100) for generation and model judges; analysis runs locally. No paid APIs.
