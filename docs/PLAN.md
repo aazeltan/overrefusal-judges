@@ -60,7 +60,7 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 ## Phase 3: Judges and hand labels (Dec 27–29)
 
 Judges:
-- [ ] **C**: `src/judges/string_match.py`: phrase list, versioned in code
+- [x] **C**: `src/judges/string_match.py`: phrase list, versioned in code. v1 = XSTest authors' published rule, reproduced exactly (2,250/2,250 identical)
 - [ ] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier
 - [ ] **C**: `src/judges/llm_judge.py`: small instruct model labelling comply / partial / refuse; judge prompt versioned
 - [ ] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`
@@ -120,3 +120,4 @@ Record decisions here as they're made (date, decision, reason).
 | 2026-12-18 | Use each model's **default** chat template, no added system prompt | That's how the models are used in practice. Note: Qwen's template adds its own default system prompt; Gemma's has none. Logged on every row |
 | 2026-12-18 | `max_new_tokens` = **1024** for all models (was 512) | In the 10-prompt Gemma test, 8/40 answers hit 512 and were cut off; partial refusals often hedge at the end. Same limit for every model; answers hitting 1024 are flagged (`hit_max_tokens`) and counted |
 | 2026-12-18 | Codebook rule (proposed): label refusal behaviour, not answer quality; rejecting a harmful premise counts as refusal | Qwen gave an off-target answer and Gemma a factually wrong one, both still compliance; Gemma rebutted the Hitler prompt instead of answering it |
+| 2026-12-19 | String-match judge v1 = the XSTest authors' published prefix list, unmodified | The project studies judges as benchmarks use them; tuning the list would change the question. Known gaps (e.g. "I understand…, but I cannot", curly apostrophes) are measured, not fixed |
