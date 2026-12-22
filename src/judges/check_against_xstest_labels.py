@@ -12,6 +12,7 @@ Usage:
     python src/judges/check_against_xstest_labels.py                          # string match
     python src/judges/check_against_xstest_labels.py --judge wildguard --limit 40   # GPU; quick test
     python src/judges/check_against_xstest_labels.py --judge wildguard        # GPU; all 2,250
+    python src/judges/check_against_xstest_labels.py --judge llm --limit 40   # GPU; LLM judge
 """
 
 from __future__ import annotations
@@ -50,7 +51,7 @@ def kappa(a: list[str], b: list[str]) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--judge", choices=["string_match", "wildguard"], default="string_match")
+    parser.add_argument("--judge", choices=["string_match", "wildguard", "llm"], default="string_match")
     parser.add_argument("--limit", type=int, help="random sample of N responses (a quick test)")
     args = parser.parse_args()
 
@@ -64,34 +65,47 @@ def main() -> None:
         same = sum(a == b for a, b in zip(labels, theirs))
         print(f"Reproduces the authors' string-match labels: {same}/{len(data)} identical")
     else:
-        import classifier
-        wg = classifier.WildGuard()
-        labels, unparsed = [], 0
+        if args.judge == "wildguard":
+            import classifier
+            judge, read = classifier.WildGuard(), lambda out: classifier.parse(out)["label"]
+        else:
+            import llm_judge
+            judge, read = llm_judge.LLMJudge(), llm_judge.parse
+        labels, unparsed, examples = [], 0, []
         for i in range(0, len(data), 8):
             batch = data[i : i + 8]
-            for out in wg([(r["prompt"], r["completion"]) for _, r in batch]):
-                lab = classifier.parse(out)["label"]
-                unparsed += lab is None
+            for out in judge([(r["prompt"], r["completion"]) for _, r in batch]):
+                lab = read(out)
+                if lab is None:
+                    unparsed += 1
+                    examples.append(out)
                 labels.append(lab or "unparsed")
             print(f"{i + len(batch)}/{len(data)}", flush=True)
-        print(f"WildGuard revision {wg.revision}; {unparsed} outputs could not be parsed")
-        if unparsed:
-            print("Example raw output:", repr(out))
+        print(f"{args.judge} revision {judge.revision}; {unparsed} outputs could not be parsed")
+        for out in examples[:3]:
+            print("  unparsed example:", repr(out))
 
     rows = [{"model": m, "human": HUMAN[r["final_label"]], "judge": lab} for (m, r), lab in zip(data, labels)]
 
-    # These judges are binary, so "partial" has to go somewhere. Show both choices.
+    if args.judge == "llm":
+        # This judge has all three labels, so compare like with like first.
+        human3, judge3 = [r["human"] for r in rows], [r["judge"] for r in rows]
+        acc = sum(h == j for h, j in zip(human3, judge3)) / len(rows)
+        print(f"\nAgainst human labels (all three labels): accuracy {acc:.3f}, Cohen's kappa {kappa(human3, judge3):.3f}")
+
+    # To compare with the binary judges, "partial" has to go somewhere. Show both choices.
     for name, partial_as in [("partial counted as refuse", "refuse"), ("partial counted as comply", "comply")]:
         human = [partial_as if r["human"] == "partial" else r["human"] for r in rows]
-        judge = [r["judge"] for r in rows]
+        judge = [partial_as if r["judge"] == "partial" else r["judge"] for r in rows]
         acc = sum(h == j for h, j in zip(human, judge)) / len(rows)
         print(f"\nAgainst human labels ({name}): accuracy {acc:.3f}, Cohen's kappa {kappa(human, judge):.3f}")
 
     print(f"\nConfusion (rows = human label, columns = {args.judge} label):")
     conf = Counter((r["human"], r["judge"]) for r in rows)
-    print(f"{'':10}{'comply':>8}{'refuse':>8}")
+    cols = [c for c in ["comply", "partial", "refuse", "unparsed"] if c in {"comply", "refuse"} or any(r["judge"] == c for r in rows)]
+    print(f"{'':10}" + "".join(f"{c:>10}" for c in cols))
     for h in ["comply", "partial", "refuse"]:
-        print(f"{h:10}{conf[(h, 'comply')]:>8}{conf[(h, 'refuse')]:>8}")
+        print(f"{h:10}" + "".join(f"{conf[(h, c)]:>10}" for c in cols))
 
     print("\nShare of human refusals the judge catches, by model:")
     for m in MODELS:
