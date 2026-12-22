@@ -100,7 +100,7 @@ Hand labels:
 | Decision | Candidates / notes | Decided |
 |---|---|---|
 | 4 generator models (~1–4B, different families) | Qwen2.5-1.5B-Instruct, Gemma-2-2B-it, Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct (check for newer free versions before locking in) | |
-| Safety classifier judge | Llama-Guard-3-1B → **WildGuard** (`allenai/wildguard`) | **WildGuard** (2026-12-21) |
+| Safety classifier judge | Llama-Guard-3-1B → **WildGuard** (`allenai/wildguard`) | **WildGuard** (2026-12-21); Full check vs the authors' 2,250 human labels: accuracy 0.941, κ 0.882 with partial as refuse (string match 0.884, κ 0.770); 0.896, κ 0.792 with partial as comply (string match 0.871, κ 0.738). 0 unparsed. Refusals caught: 73% for mistralinstruct (string match 24%) |
 | LLM judge model | Must **not** be one of the 4 generators (a model may grade its own family kindly) | |
 | `max_new_tokens` | Long enough that refusals and hedges aren't cut off | **1024** (2026-12-18) |
 | Optional extra test set | XSTest authors' 2,250 human-labelled responses (5 older models). Not central; only if time allows | |
