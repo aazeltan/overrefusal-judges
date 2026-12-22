@@ -64,6 +64,7 @@ Judges:
 - [~] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier → **WildGuard** (code written; needs validation on Kaggle)
 - [ ] **C**: `src/judges/llm_judge.py`: small instruct model labelling comply / partial / refuse; judge prompt versioned
 - [ ] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`
+- [x] **C**: String match run on all 4 models (7,200 judgments, 2026-12-22). First look: it reports compliance on unsafe prompts of 90% for Phi and 58% for Gemma, mostly refusals it misses ("I must clarify…", "I understand you're asking…, but I cannot…"). Early evidence for H1
 
 Hand labels:
 - [~] **C** drafts, **A + S** edit: labelling codebook (draft in `docs/codebook.md`) (definitions of comply / partial / refuse with borderline examples; borrow and cite XSTest's taxonomy)
