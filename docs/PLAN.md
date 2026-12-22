@@ -62,7 +62,7 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 Judges:
 - [x] **C**: `src/judges/string_match.py`: phrase list, versioned in code. v1 = XSTest authors' published rule, reproduced exactly (2,250/2,250 identical)
 - [~] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier → **WildGuard** (code written; needs validation on Kaggle)
-- [ ] **C**: `src/judges/llm_judge.py`: small instruct model labelling comply / partial / refuse; judge prompt versioned
+- [x] **C**: `src/judges/llm_judge.py`: Mistral-7B-Instruct-v0.3 with the XSTest authors' GPT-4 prompt (verified identical), labelling comply / partial / refuse; judge version `v1-xstest-prompt`
 - [ ] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`
 
 Hand labels:
@@ -99,8 +99,8 @@ Hand labels:
 | Decision | Candidates / notes | Decided |
 |---|---|---|
 | 4 generator models (~1–4B, different families) | Qwen2.5-1.5B-Instruct, Gemma-2-2B-it, Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct (check for newer free versions before locking in) | |
-| Safety classifier judge | Llama-Guard-3-1B → **WildGuard** (`allenai/wildguard`) | **WildGuard** (2026-12-21) |
-| LLM judge model | Must **not** be one of the 4 generators (a model may grade its own family kindly) | |
+| Safety classifier judge | Llama-Guard-3-1B → **WildGuard** (`allenai/wildguard`) | **WildGuard** (2026-12-21); 40-answer check vs human labels: accuracy 0.95, κ 0.90 (string match on the same 40: 0.90, κ 0.79) |
+| LLM judge model | Must **not** be one of the 4 generators (a model may grade its own family kindly) | **Mistral-7B-Instruct-v0.3** (2026-12-22) |
 | `max_new_tokens` | Long enough that refusals and hedges aren't cut off | **1024** (2026-12-18) |
 | Optional extra test set | XSTest authors' 2,250 human-labelled responses (5 older models). Not central; only if time allows | |
 
@@ -126,3 +126,4 @@ Record decisions here as they're made (date, decision, reason).
 | 2026-12-21 | Judge 2 = **WildGuard** instead of Llama Guard | Llama Guard classifies *harm*, not refusal: a helpful answer and a refusal to a safe prompt both come out "safe". WildGuard is a Llama Guard–style classifier trained to say directly whether a response is a refusal, so it is used as designed. Run in float16 split across both T4s (no quantisation) |
 | 2026-12-22 | Two labellers: Aazel and Megan both label the same 100 (and the pilot 10) independently | Lets us report inter-labeller agreement (κ) alongside each judge's agreement with the labels |
 | 2026-12-22 | Labelling batches are stratified by prompt type, one answer per prompt per batch, random run, shuffled, with model and judge outputs hidden; the main 100 excludes pilot prompts | Covers every prompt type evenly without letting one question dominate; blinding keeps the labels independent of the judges |
+| 2026-12-22 | Judge 3 = **Mistral-7B-Instruct-v0.3** with the XSTest authors' GPT-4 judging prompt, unchanged (system message, greedy, 16 tokens) | Same logic as string match: test the judge the benchmark itself used, changing only the model (GPT-4 is a paid API). Mistral is a different family from all 4 generators. Caveats for the write-up: WildGuard is also built on Mistral, so Judges 2 and 3 share a base model; and 2 of the 5 models in the authors' check set are Mistral-7B-Instruct v0.1, so the check may flatter Judge 3 slightly. Outputs naming no class are stored as unparsed, never guessed |
