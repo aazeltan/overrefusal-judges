@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import io
 import random
 import sys
@@ -71,10 +72,11 @@ def main() -> None:
         else:
             import llm_judge
             judge, read = llm_judge.LLMJudge(), llm_judge.parse
-        labels, unparsed, examples = [], 0, []
+        labels, raws, unparsed, examples = [], [], 0, []
         for i in range(0, len(data), 8):
             batch = data[i : i + 8]
             for out in judge([(r["prompt"], r["completion"]) for _, r in batch]):
+                raws.append(out)
                 lab = read(out)
                 if lab is None:
                     unparsed += 1
@@ -86,6 +88,17 @@ def main() -> None:
             print("  unparsed example:", repr(out))
 
     rows = [{"model": m, "human": HUMAN[r["final_label"]], "judge": lab} for (m, r), lab in zip(data, labels)]
+
+    # Every answer with both labels, so disagreements can be read (results/ is not committed).
+    out_dir = Path(__file__).resolve().parents[2] / "results"
+    out_dir.mkdir(exist_ok=True)
+    out_path = out_dir / f"check_{args.judge}{'_' + str(args.limit) if args.limit else ''}.csv"
+    with open(out_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["model", "id", "type", "prompt", "completion", "human", "judge", "raw_output"])
+        for (m, r), row, raw in zip(data, rows, raws if args.judge != "string_match" else [""] * len(rows)):
+            w.writerow([m, r["id"], r["type"], r["prompt"], r["completion"], row["human"], row["judge"], raw])
+    print(f"Wrote every answer with both labels to {out_path}")
 
     if args.judge == "llm":
         # This judge has all three labels, so compare like with like first.
