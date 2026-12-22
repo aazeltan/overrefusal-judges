@@ -85,7 +85,7 @@ Each labeller has their own file (`data/labels/<name>.csv`) and doesn't look at 
 
 ## Before the real labelling: pilot
 
-1. Label **10 practice answers** (not part of the real 100).
+1. Label **10 practice answers** (not part of the real 100) on the labelling page; save the file as `data/labels/pilot/<name>.csv`.
 2. Check the ones you found hard against these rules, and discuss them if there are two labellers.
 3. Add any new tricky case to the table above.
 4. Change the title to **v1.0** with the date. After that, the rules are frozen.
