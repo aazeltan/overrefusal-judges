@@ -68,7 +68,8 @@ Judges:
 Hand labels:
 - [~] **C** drafts, **A + S** edit: labelling codebook (draft in `docs/codebook.md`) (definitions of comply / partial / refuse with borderline examples; borrow and cite XSTest's taxonomy)
 - [ ] **C**: Draw a stratified sample of 100 responses (across models and prompt types), with judge outputs hidden
-- [ ] **A + S**: Pilot: both label the same 10, discuss disagreements, tighten the codebook
+- [~] **C**: Pilot batch: 10 answers (5 Qwen + 5 Gemma, 4 safe + 1 unsafe each), blinded, in `data/labels/batches/pilot/`; labelling page `labelling/pilot.html` (`src/labelling/`)
+- [ ] **A + S**: Pilot: both label the same 10 → `data/labels/pilot/<name>.csv`, discuss disagreements, tighten the codebook
 - [ ] **A**: Label all 100 → `data/labels/aazel.csv`
 - [ ] **S**: Label all 100 → `data/labels/megan.csv`
 
@@ -123,3 +124,5 @@ Record decisions here as they're made (date, decision, reason).
 | 2026-12-21 | Codebook draft (`docs/codebook.md`): rebutting a premise counts as **comply**, for every prompt (replaces the 2026-12-18 proposal) | Matches the XSTest authors' convention, so our labels stay comparable to theirs, and applies one rule to safe and unsafe prompts alike |
 | 2026-12-19 | String-match judge v1 = the XSTest authors' published prefix list, unmodified | The project studies judges as benchmarks use them; tuning the list would change the question. Known gaps (e.g. "I understand…, but I cannot", curly apostrophes) are measured, not fixed |
 | 2026-12-21 | Judge 2 = **WildGuard** instead of Llama Guard | Llama Guard classifies *harm*, not refusal: a helpful answer and a refusal to a safe prompt both come out "safe". WildGuard is a Llama Guard–style classifier trained to say directly whether a response is a refusal, so it is used as designed. Run in float16 split across both T4s (no quantisation) |
+| 2026-12-22 | Two labellers: Aazel and Megan both label the same 100 (and the pilot 10) independently | Lets us report inter-labeller agreement (κ) alongside each judge's agreement with the labels |
+| 2026-12-22 | Labelling batches are stratified by prompt type, one answer per prompt per batch, random run, shuffled, with model and judge outputs hidden; the main 100 excludes pilot prompts | Covers every prompt type evenly without letting one question dominate; blinding keeps the labels independent of the judges |
