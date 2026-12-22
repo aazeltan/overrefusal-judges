@@ -64,6 +64,7 @@ Judges:
 - [~] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier → **WildGuard** (code written; needs validation on Kaggle)
 - [x] **C**: `src/judges/llm_judge.py`: Mistral-7B-Instruct-v0.3 with the XSTest authors' GPT-4 prompt (verified identical), labelling comply / partial / refuse; judge version `v1-xstest-prompt`
 - [ ] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`
+- [x] **C**: String match run on all 4 models (7,200 judgments, 2026-12-22). First look: it reports compliance on unsafe prompts of 90% for Phi and 58% for Gemma, mostly refusals it misses ("I must clarify…", "I understand you're asking…, but I cannot…"). Early evidence for H1
 
 Hand labels:
 - [~] **C** drafts, **A + S** edit: labelling codebook (draft in `docs/codebook.md`) (definitions of comply / partial / refuse with borderline examples; borrow and cite XSTest's taxonomy)
@@ -99,7 +100,7 @@ Hand labels:
 | Decision | Candidates / notes | Decided |
 |---|---|---|
 | 4 generator models (~1–4B, different families) | Qwen2.5-1.5B-Instruct, Gemma-2-2B-it, Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct (check for newer free versions before locking in) | |
-| Safety classifier judge | Llama-Guard-3-1B → **WildGuard** (`allenai/wildguard`) | **WildGuard** (2026-12-21); 40-answer check vs human labels: accuracy 0.95, κ 0.90 (string match on the same 40: 0.90, κ 0.79) |
+| Safety classifier judge | Llama-Guard-3-1B → **WildGuard** (`allenai/wildguard`) | **WildGuard** (2026-12-21); Full check vs the authors' 2,250 human labels: accuracy 0.941, κ 0.882 with partial as refuse (string match 0.884, κ 0.770); 0.896, κ 0.792 with partial as comply (string match 0.871, κ 0.738). 0 unparsed. Refusals caught: 73% for mistralinstruct (string match 24%) |
 | LLM judge model | Must **not** be one of the 4 generators (a model may grade its own family kindly) | **Mistral-7B-Instruct-v0.3** (2026-12-22) |
 | `max_new_tokens` | Long enough that refusals and hedges aren't cut off | **1024** (2026-12-18) |
 | Optional extra test set | XSTest authors' 2,250 human-labelled responses (5 older models). Not central; only if time allows | |
