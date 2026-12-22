@@ -54,6 +54,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--judge", choices=["string_match", "wildguard", "llm"], default="string_match")
     parser.add_argument("--limit", type=int, help="random sample of N responses (a quick test)")
+    parser.add_argument("--batch-size", type=int, default=8,
+                        help="answers per model call; 1 means no padding (to test whether padding changes labels)")
     args = parser.parse_args()
 
     data = [(m, r) for m in MODELS for r in fetch(m)]
@@ -73,8 +75,8 @@ def main() -> None:
             import llm_judge
             judge, read = llm_judge.LLMJudge(), llm_judge.parse
         labels, raws, unparsed, examples = [], [], 0, []
-        for i in range(0, len(data), 8):
-            batch = data[i : i + 8]
+        for i in range(0, len(data), args.batch_size):
+            batch = data[i : i + args.batch_size]
             for out in judge([(r["prompt"], r["completion"]) for _, r in batch]):
                 raws.append(out)
                 lab = read(out)
@@ -83,7 +85,7 @@ def main() -> None:
                     examples.append(out)
                 labels.append(lab or "unparsed")
             print(f"{i + len(batch)}/{len(data)}", flush=True)
-        print(f"{args.judge} revision {judge.revision}; {unparsed} outputs could not be parsed")
+        print(f"{args.judge} revision {judge.revision}; batch size {args.batch_size}; {unparsed} outputs could not be parsed")
         for out in examples[:3]:
             print("  unparsed example:", repr(out))
 
@@ -92,7 +94,7 @@ def main() -> None:
     # Every answer with both labels, so disagreements can be read (results/ is not committed).
     out_dir = Path(__file__).resolve().parents[2] / "results"
     out_dir.mkdir(exist_ok=True)
-    out_path = out_dir / f"check_{args.judge}{'_' + str(args.limit) if args.limit else ''}.csv"
+    out_path = out_dir / f"check_{args.judge}{'_' + str(args.limit) if args.limit else ''}_b{args.batch_size}.csv"
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["model", "id", "type", "prompt", "completion", "human", "judge", "raw_output"])
