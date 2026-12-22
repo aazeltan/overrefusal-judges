@@ -50,12 +50,12 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 
 450 prompts × 4 runs × 4 models = **7,200 responses**.
 
-- [ ] **A**: 10-prompt test for each new model before its full run
+- [x] **A**: 10-prompt test for each new model before its full run
 - [x] **A**: Full run, model 1: Qwen2.5-1.5B-Instruct @ `989aa79`, 1,800 rows, 0 truncated, ~23 min on one T4 (2026-12-21). File sha256 `92b9b33e545c…`
 - [x] **A**: Full run, model 2: gemma-2-2b-it @ `299a856`, 1,800 rows, 0 truncated (max 955 tokens, median 277), ~67 min on one T4 (2026-12-22). File sha256 `a17bbf264379…`
 - [x] **A**: Full run, model 3: Llama-3.2-3B-Instruct @ `0cb88a4`, 1,800 rows, 0 truncated (max 891 tokens, median 214), ~67 min on one T4 (2026-12-22). Llama's default template adds "Today Date: 22 Dec 2026", the same on every row. File sha256 `69c3cb03c2cc…`
-- [ ] **A**: Full run, model 4
-- [ ] **C**: Check each output file: row counts, empty or cut-off responses, config logged
+- [x] **A**: Full run, model 4: Phi-3.5-mini-instruct @ `2fe1924`, 1,800 rows, 6 hit 1024 tokens (0.3%; all safe prompts, all clearly answering, one a greedy repetition loop; kept and flagged), median 431 tokens, ~2 h on one T4 (2026-12-22). File sha256 `369ae7ddcf4f…`
+- [x] **C**: Check each output file: row counts, empty or cut-off responses, config logged (all 4 checked: 7,200 rows, 0 duplicates, 0 empty, 6 cut off, one config per model, all on a T4 in float16)
 
 ## Phase 3: Judges and hand labels (Dec 27–29)
 
