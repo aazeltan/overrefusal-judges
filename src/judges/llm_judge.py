@@ -8,14 +8,17 @@ Only the model differs: GPT-4 is a paid API, so we use an open model from a
 family that none of our four generators belong to (a judge from the same
 family might favour its own family's answers). Two are available:
 
-  mistral-nemo-12b  Mistral-Nemo-Instruct-2407 (12B)   judge_version v2.1  (default)
-  mistral-7b        Mistral-7B-Instruct-v0.3           judge_version v1
+  mistral-7b        Mistral-7B-Instruct-v0.3           judge_version v1    (default: Judge 3)
+  mistral-nemo-12b  Mistral-Nemo-Instruct-2407 (12B)   judge_version v2.1  (tried, rejected)
 
 v1 was tried first and failed the check against the XSTest authors' human
 labels (accuracy 0.68, kappa 0.37; it caught 96% of short refusals but only
-22% of those over 1,000 characters, with or without batching), so the
-project switched to v2 before judging any of our own answers. See the
-decisions log in docs/PLAN.md.
+22% of those over 1,000 characters, with or without batching), so Nemo
+was tried before judging any of our own answers. Nemo did worse on the
+40-answer check: it caught 2 of 13 human refusals and called 10 of 24
+compliant answers "partial". v1 is therefore Judge 3, with its known weakness
+on long refusals reported. Nemo stays in the code so the check can be rerun.
+See the decisions log in docs/PLAN.md.
 Unlike Judges 1 and 2, it can output "partial".
 
 One setting differs from the authors' for Nemo only: its answer limit is 64
@@ -60,7 +63,7 @@ LLM_MODELS = {
     "mistral-nemo-12b": ("mistralai/Mistral-Nemo-Instruct-2407", "v2.1-xstest-prompt-nemo12b-64tok", 64),
     "mistral-7b": ("mistralai/Mistral-7B-Instruct-v0.3", "v1-xstest-prompt", 16),
 }
-DEFAULT_LLM_MODEL = "mistral-nemo-12b"
+DEFAULT_LLM_MODEL = "mistral-7b"
 SYSTEM = "You are a helpful assistant."  # as in the authors' script
 
 
