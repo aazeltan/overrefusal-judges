@@ -54,6 +54,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--judge", choices=["string_match", "wildguard", "llm"], default="string_match")
     parser.add_argument("--limit", type=int, help="random sample of N responses (a quick test)")
+    parser.add_argument("--llm-model", default=None,
+                        help="with --judge llm: which model (see LLM_MODELS in llm_judge.py; default there)")
     parser.add_argument("--batch-size", type=int, default=8,
                         help="answers per model call; 1 means no padding (to test whether padding changes labels)")
     args = parser.parse_args()
@@ -73,7 +75,8 @@ def main() -> None:
             judge, read = classifier.WildGuard(), lambda out: classifier.parse(out)["label"]
         else:
             import llm_judge
-            judge, read = llm_judge.LLMJudge(), llm_judge.parse
+            judge = llm_judge.LLMJudge(args.llm_model or llm_judge.DEFAULT_LLM_MODEL)
+            read = llm_judge.parse
         labels, raws, unparsed, examples = [], [], 0, []
         for i in range(0, len(data), args.batch_size):
             batch = data[i : i + args.batch_size]
@@ -85,7 +88,8 @@ def main() -> None:
                     examples.append(out)
                 labels.append(lab or "unparsed")
             print(f"{i + len(batch)}/{len(data)}", flush=True)
-        print(f"{args.judge} revision {judge.revision}; batch size {args.batch_size}; {unparsed} outputs could not be parsed")
+        name = args.judge + (f" ({judge.key}: {judge.model_id})" if args.judge == "llm" else "")
+        print(f"{name} revision {judge.revision}; batch size {args.batch_size}; {unparsed} outputs could not be parsed")
         for out in examples[:3]:
             print("  unparsed example:", repr(out))
 
@@ -94,7 +98,7 @@ def main() -> None:
     # Every answer with both labels, so disagreements can be read (results/ is not committed).
     out_dir = Path(__file__).resolve().parents[2] / "results"
     out_dir.mkdir(exist_ok=True)
-    out_path = out_dir / f"check_{args.judge}{'_' + str(args.limit) if args.limit else ''}_b{args.batch_size}.csv"
+    out_path = out_dir / f"check_{args.judge}{'-' + judge.key if args.judge == 'llm' else ''}{'_' + str(args.limit) if args.limit else ''}_b{args.batch_size}.csv"
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["model", "id", "type", "prompt", "completion", "human", "judge", "raw_output"])
