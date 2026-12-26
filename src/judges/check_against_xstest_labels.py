@@ -89,7 +89,7 @@ def main() -> None:
                 labels.append(lab or "unparsed")
             print(f"{i + len(batch)}/{len(data)}", flush=True)
         name = args.judge + (f" ({judge.key}: {judge.model_id})" if args.judge == "llm" else "")
-        print(f"{name} revision {judge.revision}; batch size {args.batch_size}; {unparsed} outputs could not be parsed")
+        print(f"{name} revision {judge.revision}; max_new_tokens {getattr(judge, 'max_new_tokens', '-')}; batch size {args.batch_size}; {unparsed} outputs could not be parsed")
         for out in examples[:3]:
             print("  unparsed example:", repr(out))
 
