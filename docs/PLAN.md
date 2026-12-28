@@ -66,6 +66,7 @@ Judges:
 - [x] **A**: Check v2 on the authors' human labels (40, then all 2,250); keep it only if clearly better than v1. Failed at 40 (2026-12-26), so v1 stays
 - [ ] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`
 - [x] **C**: String match run on all 4 models (7,200 judgments, 2026-12-22). First look: it reports compliance on unsafe prompts of 90% for Phi and 58% for Gemma, mostly refusals it misses ("I must clarify…", "I understand you're asking…, but I cannot…"). Early evidence for H1
+- [x] **A**: WildGuard run on all 4 models (7,200 judgments, 2026-12-27, ~88 min on 2× T4) after an 80-answer test (0 unparsed). `allenai/wildguard` @ `cbba4823f3e8`, judge version v1, prompt sha `fa7f1c313ef1`, greedy, 32 tokens, batch 8. **C** checked (2026-12-28): one label per (model, prompt, run), 0 missing, 0 duplicates, 0 unparsed, every `response_sha256` matches `data/generations/`, one config on every row. File committed unedited, sha256 `b8d3d796debc…`
 
 Hand labels:
 - [~] **C** drafts, **A + S** edit: labelling codebook (draft in `docs/codebook.md`) (definitions of comply / partial / refuse with borderline examples; borrow and cite XSTest's taxonomy)
