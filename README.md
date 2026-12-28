@@ -65,6 +65,18 @@ python src/generate.py --model qwen --limit 3 --dry-run   # no model; checks the
 
 Models and decoding settings live in [`src/config.py`](src/config.py). Outputs are append-only JSONL, one row per (model, prompt, run), and raw generations are never overwritten.
 
+### Analysis (runs locally, no GPU)
+
+Needs `pandas`, `numpy`, `scipy` and `matplotlib`.
+
+```bash
+python src/analysis/run_all.py --synthetic      # SYNTHETIC test data -> results/synthetic/ (not results)
+python src/analysis/run_all.py                  # real judgments and hand labels in data/
+python src/analysis/run_all.py --limit 30 --dry-run   # check inputs only
+```
+
+`run_all.py` runs, in order: `rates.py` (rates with clustered CIs), `paired.py` (judge vs judge, clustered McNemar, Holm), `agreement.py` (each judge vs the hand labels, Cohen's κ; labeller vs labeller), `ranking.py` (Kendall's τ and rank-swap shares) and `charts.py` (the 3 figures). Each script's docstring explains its method. The synthetic data from `make_synthetic.py` lives in `data/synthetic/`, carries `SYNTHETIC-` in every judge and labeller name, and everything made from it goes to `results/synthetic/` with a banner; both folders are gitignored. Result tables are regenerated and not committed.
+
 ## Repo layout
 
 ```
