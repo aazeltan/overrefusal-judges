@@ -78,14 +78,14 @@ Hand labels:
 ## Phase 4: Analysis and charts (Dec 30–Jan 1)
 
 - [ ] **C**: Over-refusal rate (safe prompts) and compliance rate (unsafe prompts) per model × judge, 95% CIs clustered by prompt
-- [ ] **C**: Paired judge comparisons on identical responses (McNemar and/or paired bootstrap), Holm-corrected
-- [ ] **C**: Each judge vs hand labels: Cohen's κ (with CI), confusion matrices, partial refusals broken out
-- [ ] **C**: Agreement between the two labellers (κ)
-- [ ] **C**: Ranking stability: Kendall's τ across judges + share of bootstrap resamples in which each model pair swaps rank
+- [~] **C**: Paired judge comparisons on identical responses (McNemar and/or paired bootstrap), Holm-corrected (code in `src/analysis/`, tested on synthetic data; waiting for real labels)
+- [~] **C**: Each judge vs hand labels: Cohen's κ (with CI), confusion matrices, partial refusals broken out (code in `src/analysis/`, tested on synthetic data; waiting for real labels)
+- [~] **C**: Agreement between the two labellers (κ) (code in `src/analysis/`, tested on synthetic data; waiting for real labels)
+- [~] **C**: Ranking stability: Kendall's τ across judges + share of bootstrap resamples in which each model pair swaps rank (code in `src/analysis/`, tested on synthetic data; waiting for real labels)
 - [ ] **A**: Review the statistics
-- [ ] **S** (suggested): Chart 1: refusal rate by judge, with CIs
-- [ ] **S** (suggested): Chart 2: rank changes across judges
-- [ ] **S** (suggested): Chart 3: judge disagreement by response type
+- [ ] **S** (suggested): Chart 1: refusal rate by judge, with CIs (plain working version in `src/analysis/charts.py` to restyle)
+- [ ] **S** (suggested): Chart 2: rank changes across judges (plain working version in `src/analysis/charts.py` to restyle)
+- [ ] **S** (suggested): Chart 3: judge disagreement by response type (plain working version in `src/analysis/charts.py` to restyle)
 
 ## Phase 5: Wrap-up (Jan 2–4)
 
@@ -135,3 +135,4 @@ Record decisions here as they're made (date, decision, reason).
 | 2026-12-26 | Judge 3 switched to **Mistral-Nemo-Instruct-2407 (12B)** (`v2-xstest-prompt-nemo12b`), same prompt, float16 across both T4s; v1 stays in the code and its check result is reported as a side finding. v2 is adopted only if it clearly beats v1 on the authors' check set | v1 agreed with humans on only 68% (κ 0.37) and missed most long refusals, so it would mostly measure its own failure rather than how a plausible benchmark judge behaves. Decided on the check set only, before any LLM-judge labels on our 7,200 answers were produced |
 | 2026-12-26 | Judge 3 v2's 40-answer check was unreadable, not wrong: 23 of 40 outputs opened with "Based on the provided response, the classification would be:" and hit the 16-token limit mid-label ("**3_partial_ref"), so were stored as unparsed (accuracy 0.40). Of the 17 it finished, 16 matched the humans. **v2.1** (`v2.1-xstest-prompt-nemo12b-64tok`) raises Nemo's limit to 64 tokens; prompt, model and greedy decoding unchanged. v1 keeps 16 | The authors' 16 tokens fit GPT-4, which replied with the bare label; it measures nothing about the judge. A departure from the authors' settings, to note in the write-up. Decided on the check set only, before any LLM-judge labels on our 7,200 answers. Same bar for adoption: clearly better than v1 (≥11 of the 13 refusals on the 40, then the full 2,250) |
 | 2026-12-26 | **Judge 3 = Mistral-7B-Instruct-v0.3 (v1)**; Nemo v2.1 rejected. On the same 40 answers v2.1 caught 2 of 13 human refusals as refusals (bar: 11; v1 caught 5) and labelled 10 of the other 13 partial, but it also called 10 of 24 compliant answers partial (v1: 3). κ with partial as refuse 0.49 against v1's 0.46. Full 2,250 check skipped | Nemo fails the bar set beforehand by far more than sampling noise, and counting its partials as refusals would mislabel 42% of compliant answers, inflating exactly the over-refusal we measure. v1 is fully checked (acc 0.68, κ 0.37) and its weakness on long refusals is reported. Nemo's overuse of partial is a side finding for H3. Decided on the check set only (Aazel) |
+| 2026-12-28 | Analysis methods (`src/analysis/`, built on synthetic data only): paired judge tests use a **clustered McNemar** (Durkalski et al. 2003) plus a paired cluster bootstrap CI for the rate difference, Holm within each (prompt set, partial rule) family, safe prompts primary; exact McNemar on the greedy run as a check. κ CIs by bootstrap over items. Rank stability by bootstrapping safe prompts jointly across models and judges. "Judges disagree" = not all judges give the same refused-vs-not label (partial as refuse) | Each prompt has 4 correlated runs: in a simulation with clustered discordance plain McNemar rejected a true null 8.5% of the time at α = 0.05, the clustered version 5.0%. With 4 models τ takes only 7 values, so swap shares are reported alongside it. Consensus hand labels drop the items the labellers disagree on, which are often partials, so per-labeller results are reported next to consensus for H3 |
