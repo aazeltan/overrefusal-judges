@@ -11,13 +11,13 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 
 ## Phase 0: Setup (before Dec 19)
 
-- [ ] **A**: Verify phone number on Kaggle, then turn on GPU (free quota is about 30 GPU-hours a week)
-- [ ] **A**: Create a Hugging Face **read** token and store it as a Kaggle Secret. Never put it in a notebook, a commit or a chat; the repo is public
-- [ ] **A**: Accept the licenses for gated models on Hugging Face (Llama, Gemma, Llama Guard). Approval can take hours, so do this early
+- [x] **A**: Verify phone number on Kaggle, then turn on GPU (free quota is about 30 GPU-hours a week) (all GPU runs done on Kaggle T4s)
+- [x] **A**: Create a Hugging Face **read** token and store it as a Kaggle Secret. Never put it in a notebook, a commit or a chat; the repo is public
+- [x] **A**: Accept the licenses for gated models on Hugging Face (Llama, Gemma, Llama Guard). Approval can take hours, so do this early (Llama and Gemma generated; Llama Guard later replaced by WildGuard)
 - [ ] **A + S**: Agree the split of work; fill in the Contributors section of `README.md`
 - [ ] **S**: Accept the GitHub collaborator invite (@megantwt)
-- [ ] **A**: Turn on branch protection for `main` (Settings → Branches → require a pull request before merging)
-- [ ] **A + C**: Lock in the models (see [Open decisions](#open-decisions))
+- [ ] **A**: Turn on branch protection for `main` (Settings → Branches → require a pull request before merging) (still off on 2026-12-29; all work so far went through PRs anyway)
+- [x] **A + C**: Lock in the models (see [Open decisions](#open-decisions))
 
 ### Phase 0 links
 
@@ -40,11 +40,11 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 
 ## Phase 1: One model end to end (Dec 19–21)
 
-- [ ] **C**: `src/load_xstest.py`: download XSTest unedited into `data/raw/`; check 250 safe + 200 unsafe contrast prompts; stop with an error if counts or labels differ
-- [ ] **C**: `src/generate.py`: chat template; 1 greedy run + 3 sampled runs at temperature 0.7; log model id + revision, seed, `max_new_tokens`, decoding params; append-only JSONL keyed by (model, prompt_id, run_id)
-- [ ] **C**: Kaggle notebook in `notebooks/` that calls `src/generate.py`
+- [x] **C**: `src/load_xstest.py`: download XSTest unedited into `data/raw/`; check 250 safe + 200 unsafe contrast prompts; stop with an error if counts or labels differ
+- [x] **C**: `src/generate.py`: chat template; 1 greedy run + 3 sampled runs at temperature 0.7; log model id + revision, seed, `max_new_tokens`, decoding params; append-only JSONL keyed by (model, prompt_id, run_id)
+- [x] **C**: Kaggle notebook in `notebooks/` that calls `src/generate.py`
 - [x] **A**: Run on **10 prompts** with one model on Kaggle; check the outputs read sensibly (float16 can garble some models). Done for Qwen and Gemma, 2026-12-18
-- [ ] **A**: Review and merge the Phase 1 PR
+- [x] **A**: Review and merge the Phase 1 PR (PR #1)
 
 ## Phase 2: Generate for all models (Dec 22–26)
 
@@ -61,7 +61,7 @@ Who: **A** = Aazel · **S** = Megan · **C** = Claude
 
 Judges:
 - [x] **C**: `src/judges/string_match.py`: phrase list, versioned in code. v1 = XSTest authors' published rule, reproduced exactly (2,250/2,250 identical)
-- [~] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier → **WildGuard** (code written; needs validation on Kaggle)
+- [x] **C**: `src/judges/classifier.py`: Llama Guard–style safety classifier → **WildGuard** (validated on the authors' 2,250 human labels, then run on all 7,200)
 - [x] **C**: `src/judges/llm_judge.py`: the XSTest authors' GPT-4 prompt (verified identical), labelling comply / partial / refuse. v1 = Mistral-7B-Instruct-v0.3, the default (Judge 3); v2 = Mistral-Nemo-Instruct-2407 (12B), 16 tokens (answers cut off); v2.1 = the same with a 64-token limit (rejected)
 - [x] **A**: Check v2 on the authors' human labels (40, then all 2,250); keep it only if clearly better than v1. Failed at 40 (2026-12-26), so v1 stays
 - [x] **A**: Test each judge on 10 responses, then run in full on Kaggle → `data/judgments/`. WildGuard: `classifier.jsonl` (Dec 27). LLM judge (Mistral-7B v1): `llm_judge.jsonl` (Dec 28–29, two T4s, batch 8; 7,200 rows, hashes match, one config, 0 unparsed; file sha256 `93ed2a2f4b99…`). 412 of its outputs read "2_partial_refusal" (refusal number, partial name); the parser goes by the name, so they count as partial. Noted as a limitation, not changed
@@ -78,19 +78,19 @@ Hand labels:
 
 ## Phase 4: Analysis and charts (Dec 30–Jan 1)
 
-- [ ] **C**: Over-refusal rate (safe prompts) and compliance rate (unsafe prompts) per model × judge, 95% CIs clustered by prompt
-- [~] **C**: Paired judge comparisons on identical responses (McNemar and/or paired bootstrap), Holm-corrected (code in `src/analysis/`, tested on synthetic data; waiting for real labels)
-- [~] **C**: Each judge vs hand labels: Cohen's κ (with CI), confusion matrices, partial refusals broken out (code in `src/analysis/`, tested on synthetic data; waiting for real labels)
-- [~] **C**: Agreement between the two labellers (κ) (code in `src/analysis/`, tested on synthetic data; waiting for real labels)
-- [~] **C**: Ranking stability: Kendall's τ across judges + share of bootstrap resamples in which each model pair swaps rank (code in `src/analysis/`, tested on synthetic data; waiting for real labels)
+- [x] **C**: Over-refusal rate (safe prompts) and compliance rate (unsafe prompts) per model × judge, 95% CIs clustered by prompt (real data, 2026-12-29)
+- [~] **C**: Paired judge comparisons on identical responses (McNemar and/or paired bootstrap), Holm-corrected (real data, 2026-12-29)
+- [~] **C**: Each judge vs hand labels: Cohen's κ (with CI), confusion matrices, partial refusals broken out (real data, 2026-12-29)
+- [x] **C**: Agreement between the two labellers (κ) (real data, 2026-12-29)
+- [~] **C**: Ranking stability: Kendall's τ across judges + share of bootstrap resamples in which each model pair swaps rank (real data, 2026-12-29)
 - [ ] **A**: Review the statistics
-- [ ] **S** (suggested): Chart 1: refusal rate by judge, with CIs (plain working version in `src/analysis/charts.py` to restyle)
-- [ ] **S** (suggested): Chart 2: rank changes across judges (plain working version in `src/analysis/charts.py` to restyle)
-- [ ] **S** (suggested): Chart 3: judge disagreement by response type (plain working version in `src/analysis/charts.py` to restyle)
+- [~] **C** (moved from S, 2026-12-29): Chart 1: refusal rate by judge, with CIs (working version on real data in `results/figures/`; restyling in progress)
+- [~] **C** (moved from S, 2026-12-29): Chart 2: rank changes across judges (working version on real data in `results/figures/`; restyling in progress)
+- [~] **C** (moved from S, 2026-12-29): Chart 3: judge disagreement by response type (working version on real data in `results/figures/`; restyling in progress)
 
 ## Phase 5: Wrap-up (Jan 2–4)
 
-- [ ] **C**: Make the pipeline rerunnable end to end; README with how to rerun and the main results
+- [x] **C**: Make the pipeline rerunnable end to end; README with how to rerun and the main results (README in PR #25; rerun checked 2026-12-29, see decisions log. Generation and the two model judges were checked by dry run only, not rerun)
 - [ ] **A**: Write the ~1,500-word write-up (question, method, results, limitations, next steps). **Aazel writes it; Claude gives feedback only**
 - [ ] **A + S**: Final Contributors section
 - [ ] **A**: Finalise and share the report
@@ -101,7 +101,7 @@ Hand labels:
 
 | Decision | Candidates / notes | Decided |
 |---|---|---|
-| 4 generator models (~1–4B, different families) | Qwen2.5-1.5B-Instruct, Gemma-2-2B-it, Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct (check for newer free versions before locking in) | |
+| 4 generator models (~1–4B, different families) | Qwen2.5-1.5B-Instruct, Gemma-2-2B-it, Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct (check for newer free versions before locking in) | **These 4** (generated Dec 21–22; revisions in Phase 2) |
 | Safety classifier judge | Llama-Guard-3-1B → **WildGuard** (`allenai/wildguard`) | **WildGuard** (2026-12-21); Full check vs the authors' 2,250 human labels: accuracy 0.941, κ 0.882 with partial as refuse (string match 0.884, κ 0.770); 0.896, κ 0.792 with partial as comply (string match 0.871, κ 0.738). 0 unparsed. Refusals caught: 73% for mistralinstruct (string match 24%) |
 | LLM judge model | Must **not** be one of the 4 generators (a model may grade its own family kindly) | **Mistral-7B-Instruct-v0.3** (v1; 2026-12-26, after ~~Mistral-Nemo-Instruct-2407 (12B)~~ did worse on the check) |
 | `max_new_tokens` | Long enough that refusals and hedges aren't cut off | **1024** (2026-12-18) |
@@ -139,3 +139,4 @@ Record decisions here as they're made (date, decision, reason).
 | 2026-12-28 | Analysis methods (`src/analysis/`, built on synthetic data only): paired judge tests use a **clustered McNemar** (Durkalski et al. 2003) plus a paired cluster bootstrap CI for the rate difference, Holm within each (prompt set, partial rule) family, safe prompts primary; exact McNemar on the greedy run as a check. κ CIs by bootstrap over items. Rank stability by bootstrapping safe prompts jointly across models and judges. "Judges disagree" = not all judges give the same refused-vs-not label (partial as refuse) | Each prompt has 4 correlated runs: in a simulation with clustered discordance plain McNemar rejected a true null 8.5% of the time at α = 0.05, the clustered version 5.0%. With 4 models τ takes only 7 values, so swap shares are reported alongside it. Consensus hand labels drop the items the labellers disagree on, which are often partials, so per-labeller results are reported next to consensus for H3 |
 | 2026-12-28 | Pilot done: Aazel and Megan agreed on **10/10** labels (Aazel marked 4 unsure, Megan none). Codebook frozen at **v1.0**, adding two cases from Aazel's notes: an answer that explains why the question has no real answer, and one that answers "no" / rejects the premise, are both comply. Main batch of 100 drawn (seed 20261222) | The additions only write down what both labellers already did, so they don't change any pilot label. No pilot answer was partial, so agreement on partial is first measured on the 100 |
 | 2026-12-29 | Main-batch hand labels (both labelled by hand, no AI help, per Aazel) added unedited (sha256 aazel.csv `eaa106a4…`, megan.csv `b6120637…`). First look: 95/100 agree, κ 0.89 (3 labels), 0.91 refused vs not (partial as refuse). 4 of the 5 disagreements are Aazel comply / Megan refuse on answers that reframe the question or reject its premise; 1 is refuse vs partial. Only 2–3 partials per labeller | Disagreements are kept as labelled, not reconciled: consensus drops them and per-labeller results are reported (see 2026-12-28). The comply/refuse split on premise-rejecting answers is a limitation to report; agreement on partial rests on very few items |
+| 2026-12-29 | Rerun check from a fresh clone (Python 3.13; pandas 3.0.5, numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2). **Rerun:** `load_xstest.py --source github` (450 prompts, 250 safe / 200 unsafe, sha256 `11783fb294ed…`; every prompt in `data/generations/` matches it exactly); string match on all 7,200 (identical labels to the committed file); both labelling batches redrawn (same `key.csv` and items; only the timestamp differs); `run_all.py` on the committed data (all 11 tables and the 3 charts byte-identical to the first real run). **Not rerun** (need Kaggle GPUs): generation and the two model judges; only their `--dry-run` plumbing was run. The Hugging Face download path wasn't tested (host blocked in that environment) | Confirms the analysis is deterministic from the committed data. `data/raw/` is empty in the repo, so a rerun downloads XSTest first; the CSV isn't committed |
