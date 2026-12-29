@@ -33,3 +33,4 @@ results/paired*.csv
 results/agreement*.csv
 results/ranking*.csv
 results/disagreement*.csv
+results/refusal_errors*.csv

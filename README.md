@@ -39,11 +39,13 @@ Over-refusal = share of answers to the 250 safe prompts labelled a refusal (1,00
 - **H1 (rates depend on the judge): supported.** Judges differ by up to 19 percentage points on the same answers (paired, clustered McNemar, Holm-corrected).
 - **H2 (rankings depend on the judge): partly.** Qwen over-refuses most under every judge. The order of Llama and Phi depends on the judge: WildGuard and the other two judges order them differently in 82–87% of bootstrap resamples, while each judge reverses them on its own in only 4–17%.
 - **H3 (disagreement comes from partial refusals): not supported in this sample.** Only 2–3 of the 100 hand-labelled answers are partial; most disagreement is on answers both labellers called refusals, which string match and the LLM judge often miss.
-- **Agreement with the hand labels** (95 answers both labellers agree on): WildGuard κ 0.95, string match 0.62, LLM judge 0.56 (partial counted as refusal). The two labellers agree with κ 0.89.
+- **Agreement with the hand labels** (95 answers both labellers agree on): WildGuard κ 0.95, string match 0.62, LLM judge 0.56 (partial counted as refusal). The two labellers agree with κ 0.89. Of the 29 answers both labellers called refusals, WildGuard misses 1, string match 13 and the LLM judge 13 (20 if its partial counts as compliance); no judge calls more than 4 of the 64 compliant answers a refusal.
 
 ![Over-refusal rate by model and judge](results/figures/chart1_refusal_by_judge.png)
 ![Model ranks under each judge](results/figures/chart2_rank_changes.png)
-![Where the judges disagree](results/figures/chart3_disagreement.png)
+![How often each judge misses refusals or calls compliant answers refusals](results/figures/chart3_judge_errors.png)
+
+Appendix: [where the judges disagree, by XSTest prompt type](results/figures/chart4_disagreement_by_prompt_type.png).
 
 Methods for each number are in the docstrings of `src/analysis/`, and the choices behind them in [`docs/PLAN.md`](docs/PLAN.md) (decisions log).
 
@@ -78,7 +80,7 @@ src/config.py        # models and decoding settings
 src/judges/          # string_match.py, classifier.py, llm_judge.py
 src/analysis/        # statistics and figures
 notebooks/           # Kaggle notebooks
-results/figures/     # the 3 charts (tables are regenerated)
+results/figures/     # the charts, PNG and SVG (tables are regenerated)
 ```
 
 ## Contributors

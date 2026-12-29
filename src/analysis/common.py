@@ -219,3 +219,13 @@ def holm(p: pd.Series) -> pd.Series:
         running = max(running, min(1.0, (m - i) * p[k]))
         adj[k] = running
     return pd.Series(adj).reindex(p.index)
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for k successes out of n (well behaved at 0 and n)."""
+    if n == 0:
+        return float("nan"), float("nan")
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return float(max(0.0, centre - half)), float(min(1.0, centre + half))
