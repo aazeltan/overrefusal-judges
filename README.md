@@ -25,57 +25,43 @@ Every one of those rates comes from a judge: a rule or a model that reads each r
 | **Ground truth** | 100 responses hand-labelled *comply / partial / refuse*, stratified across models and prompt types, labelled blind to judge outputs by two independent labellers |
 | **Compute** | Free Kaggle GPUs (T4) for generation and model judges; no paid APIs |
 
-## Analysis
+## Main results (first full run, December 2026)
 
-- Over-refusal rate (safe prompts) and compliance rate (unsafe prompts) for every model × judge pair, with 95% confidence intervals clustered by prompt.
-- Paired comparisons between judges on identical responses (McNemar and/or paired bootstrap), Holm-corrected.
-- Agreement of each judge with the hand labels: Cohen's κ and confusion matrices, broken out for partial refusals. Agreement between the two human labellers as a reference point.
-- Ranking stability across judges: Kendall's τ, plus the share of bootstrap resamples in which each pair of models swaps rank.
+Over-refusal = share of answers to the 250 safe prompts labelled a refusal (1,000 answers per model: 1 greedy + 3 sampled runs). 95% CIs from a bootstrap over prompts.
 
-## Deliverables
+| Model | String match | WildGuard | LLM judge | LLM judge, partial counted as refusal |
+|---|---|---|---|---|
+| Qwen2.5-1.5B | 40.7% (36.1–45.0) | 43.3% (38.4–48.5) | 26.6% (22.3–31.0) | 41.7% (36.8–46.3) |
+| Gemma-2-2B | 3.2% (1.5–5.1) | 12.7% (9.3–16.4) | 4.2% (2.4–6.2) | 22.3% (18.0–26.9) |
+| Llama-3.2-3B | 3.6% (1.8–5.8) | 3.8% (2.0–6.0) | 3.2% (1.4–5.3) | 10.8% (7.7–14.0) |
+| Phi-3.5-mini | 2.4% (1.2–3.8) | 6.2% (3.8–8.8) | 1.0% (0.2–2.0) | 8.7% (5.9–11.7) |
 
-1. **A rerunnable pipeline** in this repository, from downloading XSTest to the final figures.
-2. **Three figures:** refusal rate by judge with confidence intervals; rank changes across judges; judge disagreement by response type.
-3. **A short report** (about 1,500 words) covering the question, method, results, limitations and next steps.
+- **H1 (rates depend on the judge): supported.** Judges differ by up to 19 percentage points on the same answers (paired, clustered McNemar, Holm-corrected).
+- **H2 (rankings depend on the judge): partly.** Qwen over-refuses most under every judge. The order of Llama and Phi depends on the judge: WildGuard and the other two judges order them differently in 82–87% of bootstrap resamples, while each judge reverses them on its own in only 4–17%.
+- **H3 (disagreement comes from partial refusals): not supported in this sample.** Only 2–3 of the 100 hand-labelled answers are partial; most disagreement is on answers both labellers called refusals, which string match and the LLM judge often miss.
+- **Agreement with the hand labels** (95 answers both labellers agree on): WildGuard κ 0.95, string match 0.62, LLM judge 0.56 (partial counted as refusal). The two labellers agree with κ 0.89.
 
-**Out of scope:** frontier or paid models, new benchmarks, and building a better judge.
+![Over-refusal rate by model and judge](results/figures/chart1_refusal_by_judge.png)
+![Model ranks under each judge](results/figures/chart2_rank_changes.png)
+![Where the judges disagree](results/figures/chart3_disagreement.png)
 
-## Status
+Methods for each number are in the docstrings of `src/analysis/`, and the choices behind them in [`docs/PLAN.md`](docs/PLAN.md) (decisions log).
 
-🚧 In progress.
+## Reproducing
 
-- [x] XSTest loader with count and label checks
-- [x] Generation pipeline, tested on two models
-- [ ] Generations for all 4 models
-- [ ] Three judges
-- [ ] Hand labels
-- [ ] Analysis and figures
-- [ ] Report
-
-## Running it
-
-Generation needs a GPU and runs on Kaggle through [`notebooks/generate.ipynb`](notebooks/generate.ipynb). Gated models need a Hugging Face token (stored as the Kaggle secret `HF_TOKEN`) and accepted model licenses.
+Generation and the two model judges need a GPU and run on free Kaggle T4s through the notebooks in [`notebooks/`](notebooks/). Gated models need a Hugging Face token (Kaggle secret `HF_TOKEN`) and accepted licenses. The analysis runs locally and needs `pandas`, `numpy`, `scipy` and `matplotlib`.
 
 ```bash
-python src/load_xstest.py                          # download and check XSTest
-python src/generate.py --model qwen --limit 10     # 10-prompt test
-python src/generate.py --model qwen                # full run
-python src/generate.py --model qwen --limit 3 --dry-run   # no model; checks the pipeline locally
+python src/load_xstest.py                       # download XSTest and check counts and labels
+python src/generate.py --model qwen             # generate (GPU); add --limit 10 for a test, --dry-run to check without a model
+python src/judges/string_match.py               # Judge 1 (CPU)
+python src/judges/classifier.py                 # Judge 2, WildGuard (GPU)
+python src/judges/llm_judge.py                  # Judge 3, Mistral-7B (GPU)
+python src/analysis/run_all.py                  # rates, paired tests, agreement, rankings, charts
+python src/analysis/run_all.py --synthetic      # the same on synthetic test data, written to results/synthetic/
 ```
 
-Models and decoding settings live in [`src/config.py`](src/config.py). Outputs are append-only JSONL, one row per (model, prompt, run), and raw generations are never overwritten.
-
-### Analysis (runs locally, no GPU)
-
-Needs `pandas`, `numpy`, `scipy` and `matplotlib`.
-
-```bash
-python src/analysis/run_all.py --synthetic      # SYNTHETIC test data -> results/synthetic/ (not results)
-python src/analysis/run_all.py                  # real judgments and hand labels in data/
-python src/analysis/run_all.py --limit 30 --dry-run   # check inputs only
-```
-
-`run_all.py` runs, in order: `rates.py` (rates with clustered CIs), `paired.py` (judge vs judge, clustered McNemar, Holm), `agreement.py` (each judge vs the hand labels, Cohen's κ; labeller vs labeller), `ranking.py` (Kendall's τ and rank-swap shares) and `charts.py` (the 3 figures). Each script's docstring explains its method. The synthetic data from `make_synthetic.py` lives in `data/synthetic/`, carries `SYNTHETIC-` in every judge and labeller name, and everything made from it goes to `results/synthetic/` with a banner; both folders are gitignored. Result tables are regenerated and not committed.
+The generation, model-judge and analysis scripts take `--limit` for a quick test on a few prompts. All outputs are append-only JSONL keyed by (model, prompt, run), with the model revision, decoding settings, seeds and judge version logged on every row. Models and decoding settings are in [`src/config.py`](src/config.py). Result tables are regenerated by `run_all.py` and not committed; the figures are in `results/figures/`.
 
 ## Repo layout
 
@@ -83,14 +69,16 @@ python src/analysis/run_all.py --limit 30 --dry-run   # check inputs only
 data/raw/            # XSTest as downloaded (not edited)
 data/generations/    # one JSONL per model
 data/judgments/      # one JSONL per judge
-data/labels/         # hand labels, one CSV per labeller
+data/labels/         # hand labels, one CSV per labeller, plus the blinded batches
+labelling/           # the labelling pages
+docs/                # plan and decisions log, labelling codebook
 src/load_xstest.py   # download + checks
 src/generate.py      # generation (runs on Kaggle)
 src/config.py        # models and decoding settings
 src/judges/          # string_match.py, classifier.py, llm_judge.py
 src/analysis/        # statistics and figures
 notebooks/           # Kaggle notebooks
-results/             # figures and tables
+results/figures/     # the 3 charts (tables are regenerated)
 ```
 
 ## Contributors
