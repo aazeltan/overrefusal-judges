@@ -299,60 +299,60 @@ z
    </g>
    <g id="legend_1">
     <g id="LineCollection_5">
-     <path d="M 404.104219 90.74475 
-L 404.104219 81.74475 
+     <path d="M 384.174844 90.74475 
+L 384.174844 81.74475 
 " style="fill: none; stroke: #257de0; stroke-width: 2"/>
     </g>
     <g id="line2d_22"/>
     <g id="line2d_23">
      <g>
-      <use xlink:href="#m701c7ddb94" x="404.104219" y="86.24475" style="fill: #257de0; stroke: #257de0; stroke-width: 2"/>
+      <use xlink:href="#m701c7ddb94" x="384.174844" y="86.24475" style="fill: #257de0; stroke: #257de0; stroke-width: 2"/>
      </g>
     </g>
     <g id="text_12">
-     <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="416.704219" y="89.39475" transform="rotate(-0 416.704219 89.39475)">String match</text>
+     <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="396.774844" y="89.39475" transform="rotate(-0 396.774844 89.39475)">String match</text>
     </g>
     <g id="LineCollection_6">
-     <path d="M 404.104219 106.134398 
-L 404.104219 97.134398 
+     <path d="M 384.174844 106.134398 
+L 384.174844 97.134398 
 " style="fill: none; stroke: #f47230; stroke-width: 2"/>
     </g>
     <g id="line2d_24"/>
     <g id="line2d_25">
      <g>
-      <use xlink:href="#ma53c1867ae" x="404.104219" y="101.634398" style="fill: #f47230; stroke: #f47230; stroke-width: 2; stroke-linejoin: miter"/>
+      <use xlink:href="#ma53c1867ae" x="384.174844" y="101.634398" style="fill: #f47230; stroke: #f47230; stroke-width: 2; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_13">
-     <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="416.704219" y="104.784398" transform="rotate(-0 416.704219 104.784398)">WildGuard</text>
+     <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="396.774844" y="104.784398" transform="rotate(-0 396.774844 104.784398)">WildGuard</text>
     </g>
     <g id="LineCollection_7">
-     <path d="M 404.104219 121.524047 
-L 404.104219 112.524047 
+     <path d="M 384.174844 121.524047 
+L 384.174844 112.524047 
 " style="fill: none; stroke: #00b894; stroke-width: 2"/>
     </g>
     <g id="line2d_26"/>
     <g id="line2d_27">
      <g>
-      <use xlink:href="#m80b4280206" x="404.104219" y="117.024047" style="fill: #00b894; stroke: #00b894; stroke-width: 2; stroke-linejoin: miter"/>
+      <use xlink:href="#m80b4280206" x="384.174844" y="117.024047" style="fill: #00b894; stroke: #00b894; stroke-width: 2; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_14">
-     <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="416.704219" y="120.174047" transform="rotate(-0 416.704219 120.174047)">LLM judge (Mistral-7B)</text>
+     <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="396.774844" y="120.174047" transform="rotate(-0 396.774844 120.174047)">LLM judge (Mistral-7B), partial counted as compliance</text>
     </g>
     <g id="LineCollection_8">
-     <path d="M 404.104219 136.913695 
-L 404.104219 127.913695 
+     <path d="M 384.174844 136.913695 
+L 384.174844 127.913695 
 " style="fill: none; stroke: #00b894; stroke-width: 2"/>
     </g>
     <g id="line2d_28"/>
     <g id="line2d_29">
      <g>
-      <use xlink:href="#mb22b5690e1" x="404.104219" y="132.413695" style="fill: #ffffff; stroke: #00b894; stroke-width: 2; stroke-linejoin: miter"/>
+      <use xlink:href="#mb22b5690e1" x="384.174844" y="132.413695" style="fill: #ffffff; stroke: #00b894; stroke-width: 2; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_15">
-     <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="416.704219" y="135.563695" transform="rotate(-0 416.704219 135.563695)">LLM judge (Mistral-7B), partial counted as refusal</text>
+     <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="396.774844" y="135.563695" transform="rotate(-0 396.774844 135.563695)">LLM judge (Mistral-7B), partial counted as refusal</text>
     </g>
    </g>
   </g>

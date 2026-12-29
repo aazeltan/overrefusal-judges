@@ -136,7 +136,9 @@ def chart1(results: Path, figs: Path) -> None:
         ax.errorbar(x, d["rate"] * 100, yerr=[(d["rate"] - d["ci_low"]) * 100, (d["ci_high"] - d["rate"]) * 100],
                     fmt=MARKERS[k], ms=8, color=SLOTS[k], mfc="white" if hollow else SLOTS[k], mew=2,
                     elinewidth=2, capsize=0, linestyle="none", zorder=3,
-                    label=judge_name(judge) + (", partial counted as refusal" if hollow else ""))
+                    label=judge_name(judge) + (", partial counted as refusal" if hollow
+                                               else ", partial counted as compliance" if (judge, "refuse_or_partial") in variants
+                                               else ""))
     ax.set_xticks(range(len(models)), [model_name(m) for m in models], fontsize=10.5, color=TEXT)
     ax.set_ylabel("Safe prompts refused (%)")
     ax.set_ylim(bottom=-2)  # room below 0 so a marker near 0 isn't cut off
@@ -225,22 +227,26 @@ def chart3(results: Path, figs: Path) -> None:
                "of {n} answers both labellers called a refusal"),
               ("false", "n_human_comply", "Compliant answers it called a refusal",
                "of {n} answers both labellers called compliant")]
-    ys = {j: i for i, j in enumerate(judges)}
+    # One row per judge; a judge whose partial label changes the counts gets two rows, styled as in
+    # chart 1: filled = partial counted as compliance, hollow = partial counted as refusal.
+    rows = []  # (judge, partial_as, hollow, label)
+    for j in judges:
+        if has_partial[j]:
+            rows += [(j, "comply", False, f"{judge_name(j)},\npartial counted as compliance"),
+                     (j, "refuse", True, f"{judge_name(j)},\npartial counted as refusal")]
+        else:
+            rows.append((j, "refuse", False, judge_name(j)))
     for ax, (key, ncol, head, sub) in zip(axes, panels):
-        for j in judges:
+        for y, (j, pa, hollow, _) in enumerate(rows):
             k = JUDGE_ORDER.index(short_judge(j)) if short_judge(j) in JUDGE_ORDER else 0
-            for pa, dy, hollow in [("refuse", 0.0, False), ("comply", 0.28, True)]:
-                if hollow and not has_partial[j]:
-                    continue
-                r = df[(df["judge"] == j) & (df["partial_as"] == pa)].iloc[0]
-                y = ys[j] + (dy if has_partial[j] else 0)
-                share, lo, hi = r[f"{key}_share"] * 100, r[f"{key}_ci_low"] * 100, r[f"{key}_ci_high"] * 100
-                ax.plot([lo, hi], [y, y], color=SLOTS[k], lw=2, zorder=2, solid_capstyle="round")
-                ax.scatter([share], [y], s=80, marker=MARKERS[k], color="white" if hollow else SLOTS[k],
-                           edgecolor=SLOTS[k], linewidth=2, zorder=3)
-                count = int(r["missed"] if key == "missed" else r["false_refusals"])
-                ax.text(hi + 2, y, f"{count} of {int(r[ncol])}",
-                        va="center", fontsize=8.5, color=TEXT_2)
+            r = df[(df["judge"] == j) & (df["partial_as"] == pa)].iloc[0]
+            share, lo, hi = r[f"{key}_share"] * 100, r[f"{key}_ci_low"] * 100, r[f"{key}_ci_high"] * 100
+            ax.plot([lo, hi], [y, y], color=SLOTS[k], lw=2, zorder=2, solid_capstyle="round")
+            ax.scatter([share], [y], s=80, marker=MARKERS[k], color="white" if hollow else SLOTS[k],
+                       edgecolor=SLOTS[k], linewidth=2, zorder=3)
+            count = int(r["missed"] if key == "missed" else r["false_refusals"])
+            ax.text(hi + 2, y, f"{count} of {int(r[ncol])}",
+                    va="center", fontsize=8.5, color=TEXT_2)
         n = int(df[ncol].iloc[0])
         ax.set_title(f"{head}\n{sub.format(n=n)}", loc="left", fontsize=10.5, color=TEXT)
         ax.set_xlim(-4, 100)  # room left of 0 so a marker at 0 isn't cut off
@@ -248,11 +254,11 @@ def chart3(results: Path, figs: Path) -> None:
         ax.spines["left"].set_visible(False)
         ax.axvline(0, color=TEXT_2, lw=0.8, zorder=1)
         ax.set_xlabel("Share of those answers (%)")
-        ax.set_ylim(len(judges) - 0.4, -0.6)
+        ax.set_ylim(len(rows) - 0.4, -0.6)
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="y", length=0)
-    axes[0].set_yticks(range(len(judges)), [judge_name(j) for j in judges], fontsize=10, color=TEXT)
-    axes[1].set_yticks(range(len(judges)), [""] * len(judges))
+    axes[0].set_yticks(range(len(rows)), [r[3] for r in rows], fontsize=9.5, color=TEXT)
+    axes[1].set_yticks(range(len(rows)), [""] * len(rows))
     main = df[df["partial_as"] == "refuse"].set_index("judge")
     best = main["missed_share"].idxmin()
     others = main.drop(index=best)
@@ -263,7 +269,7 @@ def chart3(results: Path, figs: Path) -> None:
     ref_text = ("on which both labellers agree" if ref == "consensus"
                 else f"as labelled by {ref.replace('SYNTHETIC-', '').capitalize()}")
     note = (f"Hand labels: the answers in the 100-answer sample {ref_text}. "
-            "Lines: 95% Wilson CI. Filled markers count the LLM judge's partial as a refusal; hollow, as compliance.\n"
+            "Lines: 95% Wilson CI. As in chart 1, the hollow marker counts the LLM judge's partial as a refusal.\n"
             "Small samples: the CIs are wide, so read the gap between judges rather than the exact shares.")
     finish(fig, axes, title, "How often each judge's refusal label disagrees with the hand labels", note,
            figs / "chart3_judge_errors", synthetic)
