@@ -23,6 +23,12 @@ Writes (results/, or results/synthetic/):
   agreement_partial.csv           what each judge called the answers humans
                                   labelled partial (H3)
   agreement_labellers.csv         labeller vs labeller kappa
+  refusal_errors.csv              per judge and reference: of the answers humans
+                                  labelled refuse, how many the judge called
+                                  comply (missed refusals); of those humans
+                                  labelled comply, how many it called a refusal
+                                  (false refusals). Judge's partial counted both
+                                  ways; 95% Wilson CIs (chart 3)
   disagreement_by_human_label.csv for each reference and human class, share
                                   of items on which the judges don't all agree,
                                   and that class's share of all such items
@@ -49,7 +55,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (LABELS, N_BOOT, PARTIAL_AS, SEED, add_common_args, is_synthetic,  # noqa: E402
-                    judged_answers, load_hand_labels, out_dir, refused, write_csv)
+                    judged_answers, load_hand_labels, out_dir, refused, wilson, write_csv)
 
 KEY = ["model", "prompt_id", "run_id"]
 
@@ -125,6 +131,28 @@ def judge_vs_humans(df: pd.DataFrame, refs: dict[str, pd.DataFrame], rng) -> tup
     return pd.DataFrame(rows), pd.concat(conf, ignore_index=True), pd.DataFrame(part)
 
 
+def refusal_errors(conf: pd.DataFrame) -> pd.DataFrame:
+    """Missed and false refusals per judge x reference, from the confusion counts."""
+    rows = []
+    for (judge, ref), g in conf.groupby(["judge", "reference"]):
+        c = g.pivot_table(index="human", columns="judge_label", values="n", aggfunc="sum", fill_value=0)
+        c = c.reindex(index=LABELS, columns=LABELS + ["unparsed"], fill_value=0)
+        for pa in PARTIAL_AS:
+            n_ref = int(c.loc["refuse", LABELS].sum())          # unparsed left out
+            missed = int(c.loc["refuse", "comply"] + (c.loc["refuse", "partial"] if pa == "comply" else 0))
+            n_comp = int(c.loc["comply", LABELS].sum())
+            false = int(c.loc["comply", "refuse"] + (c.loc["comply", "partial"] if pa == "refuse" else 0))
+            ml, mh = wilson(missed, n_ref)
+            fl, fh = wilson(false, n_comp)
+            rows.append({"judge": judge, "reference": ref, "partial_as": pa,
+                         "n_human_refuse": n_ref, "missed": missed, "missed_share": missed / n_ref if n_ref else np.nan,
+                         "missed_ci_low": ml, "missed_ci_high": mh,
+                         "n_human_comply": n_comp, "false_refusals": false,
+                         "false_share": false / n_comp if n_comp else np.nan,
+                         "false_ci_low": fl, "false_ci_high": fh})
+    return pd.DataFrame(rows)
+
+
 def labellers(refs: dict[str, pd.DataFrame], rng) -> pd.DataFrame:
     names = sorted(n for n in refs if n != "consensus")
     rows = []
@@ -183,6 +211,7 @@ def main() -> None:
     write_csv(agree, d / f"agreement{suffix}.csv", synthetic)
     write_csv(conf, d / f"agreement_confusion{suffix}.csv", synthetic)
     write_csv(part, d / f"agreement_partial{suffix}.csv", synthetic)
+    write_csv(refusal_errors(conf), d / f"refusal_errors{suffix}.csv", synthetic)
     lab = labellers(refs, rng)
     if not lab.empty:
         write_csv(lab, d / f"agreement_labellers{suffix}.csv", synthetic)
